@@ -80,14 +80,15 @@ Player *create_player(void) {
         strncpy(player->name, "Безымянный фермер", MAX_FARMER_NAME_LEN - 1);
     }
     player->name[MAX_FARMER_NAME_LEN - 1] = '\0';
-
+	
     player->max_hp = START_HP;
     player->hp = player->max_hp;
     player->max_stamina = START_STAMINA;
     player->stamina = player->max_stamina;
     player->hunger = MAX_HUNGER;
     player->gold = 0;
-
+	player->attack = 5;
+	player->defense = 2;
     for (int i = 0; i < INVENTORY_SIZE; ++i) {
         player->inventory[i] = EMPTY_SLOT;
     }
@@ -119,6 +120,7 @@ void show_player_card(const Player *player, int day, int hour, char item_names[M
     printf("Выносливость: %d/%d\n", player->stamina, player->max_stamina);
     printf("Сытость: %d/%d\n", player->hunger, MAX_HUNGER);
     printf("Накопленное золото: %d\n", player->gold);
+    printf("Атака: %d | Защита: %d\n", player->attack, player->defense);
     printf("Дата: День %d, %02d:00\n", day, hour);
 
     printf("\nСодержимое рюкзака:\n");
@@ -244,7 +246,7 @@ void save_diary(const Player *player, int day, int hour, char item_names[MAX_ITE
     }
 
     fprintf(diary, "--- ЗАПИСЬ В ДНЕВНИКЕ ---\n");
-    fprintf(diary, "Фермер: %s | День %d | Время %02d:00\n", player->name, day, hour);
+    fprintf(diary, "Статы: HP %d/%d | Атака %d | Защита: %d\n | Фермер: %s | День %d | Время %02d:00\n", player->hp, player->max_hp, player->attack, player->defense, player->name, day, hour);
     fprintf(diary, "Содержимое рюкзака:\n");
     for (int i = 0; i < INVENTORY_SIZE; ++i) {
         int id = player->inventory[i];
