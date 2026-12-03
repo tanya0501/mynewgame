@@ -32,6 +32,8 @@ typedef struct {
 
 typedef struct {
     char name[MAX_FARMER_NAME_LEN];
+    int attack;
+    int defense;
     int hp;
     int max_hp;
     int stamina;
