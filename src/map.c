@@ -1,3 +1,4 @@
+#include "entity.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "map.h"
@@ -21,7 +22,7 @@ int is_empty_cell(const GameMap *map, int row, int col) {
     return map->cells[map_index(map, row, col)] == '.';
 }
 
-void print_map(const GameMap *map, const Player *player, int day, int hour) {
+void print_map(const GameMap *map, const Player *player, int day, int hour, Entity *entities, int entity_count, const char *last_event) {
     printf("\n--- ЛЕС: Участок %d ---\n", map->distance);
     printf("[HUD] HP: %d/%d | Выносливость: %d/%d | Сытость: %d/%d | Золото: %d | Этаж: %d | Время: %d, %02d:00\n",
            player->hp, player->max_hp, player->stamina, player->max_stamina,
@@ -32,12 +33,18 @@ void print_map(const GameMap *map, const Player *player, int day, int hour) {
             if (row == map->player_row && col == map->player_col) {
                 putchar('@');
             } else {
-                putchar(map->cells[map_index(map, row, col)]);
+				Entity *e = get_entity_at(entities, entity_count, row, col);
+				if (e && e->is_alive) {
+                    putchar(e->symbol);
+                } else {
+                    putchar(map->cells[map_index(map, row, col)]);
+                }
             }
         }
         putchar('\n');
     }
-    printf("W/A/S/D — движение, E — съехать паёк, Q — вернуться домой (только с клетки ^)\n");
+    printf("W/A/S/D — движение, E — съесть паёк, Q — вернуться домой (только с клетки ^)\n");
+    printf("[ПОСЛЕДНЕЕ СОБЫТИЕ]: %s\n", last_event ? last_event : "Пока ничего не произошло.");
 }
 
 void fill_empty_map(GameMap *map) {
@@ -114,7 +121,6 @@ int create_map(GameMap *map, int distance) {
         return 0;
     }
     fill_empty_map(map);
-    place_random_obstacles(map);
     place_player_on_map(map);
     place_camp(map);
 
