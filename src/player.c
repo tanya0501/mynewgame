@@ -2,9 +2,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include "player.h"
+#include "corpse.h"
 #include "utils.h"
 
 const Food FOOD_RATION = {"Еда", 30, 15};
+
+
+int take_last_item(Player *player) {
+    if (!player) return EMPTY_SLOT;
+    for (int i = INVENTORY_SIZE - 1; i >= 0; --i) {
+        if (player->inventory[i] != EMPTY_SLOT) {
+            int id = player->inventory[i];
+            player->inventory[i] = EMPTY_SLOT;
+            return id;
+        }
+    }
+    return EMPTY_SLOT;
+} //возвращает ID последнего непустого предмета в инвентаре и чистит слот
 
 void set_default_item_catalog(char item_names[MAX_ITEMS][MAX_NAME_LEN]) {
     const char *defaults[MAX_ITEMS] = {
@@ -57,6 +71,7 @@ void load_item_catalog(char item_names[MAX_ITEMS][MAX_NAME_LEN]) {
 
 void free_player(Player **player) {
     if (player != NULL && *player != NULL) {
+		show_stats(*player);                                  //автопоказ статистики
         printf("[Память] Освобождается память персонажа по адресу %p.\n", (void *)*player);
         free(*player);
         *player = NULL;
@@ -100,7 +115,9 @@ Player *create_player(void) {
     player->inventory[5] = ITEM_CLOTH;
     player->inventory[6] = ITEM_FOOD;
     player->inventory[7] = ITEM_FOOD;
-
+	
+	memset(&player->stats, 0, sizeof(Stats));
+	
     printf("[Успешно] Создан персонаж '%s' по адресу %p.\n", player->name, (void *)player);
     return player;
 }
@@ -358,4 +375,24 @@ void check_crafting_recipes(const Player *player, char item_names[MAX_ITEMS][MAX
     fclose(fin);
     fclose(fout);
     printf("[Успешно] Все результаты зафиксированы на экране и в '%s'.\n", OUTPUT_FILE);
+}
+
+void show_stats(const Player *player) {
+    if (!player) { printf("[Статистика] Персонаж не создан.\n"); return; }
+    const Stats *s = &player->stats;
+    printf("\n=== СТАТИСТИКА ПЕРСОНАЖА '%s' ===\n", player->name);
+    printf("Всего шагов:                 %lld\n", s->total_steps);
+    printf("Добыто ресурсов (дерево/камень): %d\n", s->resources_gathered);
+    printf("Собрано аптечек (+):         %d\n", s->heal_picked);
+    printf("Побеждено монстров (M):      %d\n", s->monsters_killed);
+    printf("Макс. достигнутый этаж:      %d\n", s->max_floor_reached);
+    printf("Макс. нанесённый урон:       %d\n", s->max_damage_dealt);
+    printf("Макс. полученный урон:       %d\n", s->max_damage_taken);
+    if (s->min_floor_time_sec > 0)
+        printf("Рекорд скорости этажа:      %.0f сек.\n", s->min_floor_time_sec);
+    else
+        printf("Рекорд скорости этажа:      нет\n");
+    printf("Суммарное время в игре:      %.0f сек (%.1f мин)\n",
+           s->total_play_time_sec, s->total_play_time_sec / 60.0);
+    printf("=====================================\n");
 }

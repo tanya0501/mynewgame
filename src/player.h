@@ -31,6 +31,18 @@ typedef struct {
 } Food;
 
 typedef struct {
+    long long total_steps;          // всего шагов в походах
+    int resources_gathered;         // добыто деревьев/камней
+    int heal_picked;                // собрано аптечек (+)
+    int monsters_killed;            // побеждено монстров (M)
+    int max_floor_reached;          // макс. достигнутый этаж
+    int max_damage_dealt;           // макс. урон за один удар
+    int max_damage_taken;           // макс. полученный урон за один удар
+    double min_floor_time_sec;      // рекорд скорости этажа (сек, 0 = нет рекорда)
+    double total_play_time_sec;     // суммарное реальное время в игре
+} Stats;
+
+typedef struct {
     char name[MAX_FARMER_NAME_LEN];
     int attack;
     int defense;
@@ -41,6 +53,7 @@ typedef struct {
     int hunger;
     int gold;
     int inventory[INVENTORY_SIZE];
+    Stats stats;       
 } Player;
 
 extern const Food FOOD_RATION;
@@ -50,6 +63,7 @@ void load_item_catalog(char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 void free_player(Player **player);
 Player *create_player(void);
 int check_player_exists(const Player *player);
+void show_stats(const Player *player);
 void show_player_card(const Player *player, int day, int hour, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 int eat_food(Player *player, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 void show_inventory(const Player *player, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
@@ -59,5 +73,6 @@ void audit_resources(const Player *player);
 void search_item_by_name(const Player *player, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 void save_diary(const Player *player, int day, int hour, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 void check_crafting_recipes(const Player *player, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
+int take_last_item(Player *player);
 
 #endif /* PLAYER_H */
