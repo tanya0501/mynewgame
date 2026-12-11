@@ -15,6 +15,7 @@
 #define GOLD_REWARD_MULTIPLIER 10
 #define HUNGER_LOSS_PER_FIVE_STEPS 5
 #define LOW_HUNGER_HP_LOSS 1
+#define CORPSE_SYMBOL 'X'
 
 typedef struct GameMap{
     int rows;
@@ -39,5 +40,6 @@ void place_portal(GameMap *map);
 int portal_exists(const GameMap *map);
 int create_map(GameMap *map, int distance);
 int try_move(GameMap *map, Player *player, char command);
+void place_corpse_marker(GameMap *map, int row, int col);
 
 #endif /* MAP_H */

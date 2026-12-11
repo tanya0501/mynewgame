@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "map.h"
+#include "corpse.h"
 
 void free_map(GameMap *map) {
     if (map != NULL) {
@@ -77,6 +78,13 @@ void place_player_on_map(GameMap *map) {
     map->player_row = row;
     map->player_col = col;
 }
+
+void place_corpse_marker(GameMap *map, int row, int col) {
+    if (row < 0 || row >= map->rows || col < 0 || col >= map->cols) return;
+    if (map->cells[map_index(map, row, col)] == '^' ||
+        map->cells[map_index(map, row, col)] == 'P') return;
+    map->cells[map_index(map, row, col)] = CORPSE_SYMBOL;
+} //тело
 
 void place_camp(GameMap *map) {
     int row, col;
