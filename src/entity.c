@@ -6,6 +6,8 @@
 
 #define ENTITY_GEN_PERCENT 15 // Процент карты, занятый сущностями
 
+static int max_int(int a, int b) { return a > b ? a : b; }
+
 Entity *init_entities(const GameMap *map, int level_depth, int *out_count) {
     int total_cells = map->rows * map->cols;
     int max_entities = (total_cells * ENTITY_GEN_PERCENT) / 100;
@@ -95,8 +97,12 @@ void handle_interaction(Player *player, Entity *entity, char *last_event, char i
         int dmg = calculate_damage(player->attack, entity->defense);
         entity->hp -= dmg;
         
+        player->stats.max_damage_dealt = max_int(player->stats.max_damage_dealt, dmg);
+         
         if (entity->hp <= 0) {
             entity->is_alive = 0;
+             player->stats.resources_gathered++;
+            
             // Поиск свободного слота
             int slot = -1;
             for (int i = 0; i < INVENTORY_SIZE; ++i) {
@@ -114,6 +120,8 @@ void handle_interaction(Player *player, Entity *entity, char *last_event, char i
     } 
     else if (entity->type == ENT_HEAL) {
         entity->is_alive = 0;
+        player->stats.heal_picked++;
+		player->hp += 20; player->stamina += 20;
         player->hp += 20; player->stamina += 20;
         if (player->hp > player->max_hp) player->hp = player->max_hp;
         if (player->stamina > player->max_stamina) player->stamina = player->max_stamina;
@@ -139,15 +147,17 @@ void handle_interaction(Player *player, Entity *entity, char *last_event, char i
         // Игрок бьет монстра
         int player_dmg = calculate_damage(player->attack, entity->defense);
         entity->hp -= player_dmg;
-        
+        player->stats.max_damage_dealt = max_int(player->stats.max_damage_dealt, player_dmg);
         if (entity->hp <= 0) {
             entity->is_alive = 0;
             player->gold += GOLD_PER_MONSTER;
+            player->stats.monsters_killed++;
             snprintf(last_event, 128, "Монстр побежден! Вы получили %d золота.", GOLD_PER_MONSTER);
         } else {
             // Монстр бьет игрока
             int monster_dmg = calculate_damage(entity->attack, player->defense);
             player->hp -= monster_dmg;
+            player->stats.max_damage_taken = max_int(player->stats.max_damage_taken, monster_dmg);
             snprintf(last_event, 128, "Бой! Вы нанесли %d урона. Монстр ударил вас на %d.", player_dmg, monster_dmg);
         }
     }
