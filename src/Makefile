@@ -1,27 +1,24 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99
-OBJS = main.o player.o map.o utils.o entity.o
+CFLAG = -std=c11 -Wall -Wextra -g
+LDFLAGS = -static
+
 TARGET = farm_game
+
+SRCS    = main.c player.c map.c entity.c utils.c save.c corpse.c
+HDRS    = player.h map.h entity.h utils.h save.h corpse.h
+OBJS    = $(SRCS:.c=.o)
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-main.o: main.c player.h map.h utils.h entity.h
-	$(CC) $(CFLAGS) -c main.c
-
-player.o: player.c player.h utils.h
-	$(CC) $(CFLAGS) -c player.c
-
-map.o: map.c map.h player.h entity.h
-	$(CC) $(CFLAGS) -c map.c
-
-entity.o: entity.c entity.h player.h map.h
-	$(CC) $(CFLAGS) -c entity.c
-
-utils.o: utils.c utils.h
-	$(CC) $(CFLAGS) -c utils.c
+%.o: %.c $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
 	rm -f $(OBJS) $(TARGET)
+	
+rebuild: clean all
+
+.PHONY: all clean rebuild
